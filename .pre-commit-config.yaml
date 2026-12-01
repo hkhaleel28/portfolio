@@ -1,0 +1,40 @@
+# Runs before every `git commit`; a failing hook blocks the commit.
+# Setup, once per clone: `pre-commit install` (the tool is in backend/requirements.txt).
+# Run by hand on everything: `pre-commit run --all-files`.
+#
+# All hooks are `repo: local`: no third-party hook repos to trust. They only check and
+# never rewrite, so you decide when to run `npm run format` or `ruff format`.
+repos:
+  - repo: local
+    hooks:
+      # Frontend: reuse the npm scripts so hook and manual runs use the same versions
+      # (needs Node on PATH and `npm install` done).
+      - id: oxlint
+        name: oxlint (frontend)
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: prettier
+        name: prettier check (frontend)
+        entry: npm --prefix frontend run format:check
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+
+      # Backend: pre-commit builds its own Python env for these, so they work even when
+      # the .venv is not activated. Keep the ruff version equal to backend/requirements.txt.
+      - id: ruff-check
+        name: ruff check (backend)
+        entry: ruff check backend
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        files: ^backend/
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format check (backend)
+        entry: ruff format --check backend
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        files: ^backend/
+        pass_filenames: false
