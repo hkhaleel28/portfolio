@@ -4,6 +4,9 @@
 #
 # All hooks are `repo: local`: no third-party hook repos to trust. They only check and
 # never rewrite, so you decide when to run `npm run format` or `ruff format`.
+default_language_version:
+  python: python3.12
+
 repos:
   - repo: local
     hooks:
